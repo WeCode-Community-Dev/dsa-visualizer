@@ -33,6 +33,7 @@ import HeapVisualizer from '@/components/dsa/HeapVisualizer';
 import DPVisualizer from '@/components/dsa/DPVisualizer';
 import ContributorsSection from '@/components/dsa/ContributorsSection';
 import GraphVisualizer from '../components/dsa/GraphVisualizer';
+import AlgorithmExplanation from '@/components/dsa/AlgorithmExplanation';
 
 // --- Sorting ---
 
@@ -385,6 +386,7 @@ const DsaVisualization = () => {
                             )}
 
                             {(activeTab === 'sorting') && (
+                                
                                 <div className="space-y-2 pt-4 border-t border-slate-200 dark:border-slate-800">
                                     <label className="text-xs uppercase tracking-wider text-slate-500 font-bold">Custom Input</label>
                                     <div className="flex gap-2">
@@ -406,6 +408,7 @@ const DsaVisualization = () => {
                                             {activeTab === 'searching' && <div className="text-sm text-slate-400">Target: <span className="font-bold text-white bg-cyan-600 px-2 py-0.5 rounded">{searchTarget}</span></div>}
                                         </div>
                                         <SortingVisualizer array={array} algorithmName={algorithm} isPlaying={isPlaying} speed={speed} className="primary" searchTarget={searchTarget} />
+                                        <AlgorithmExplanation algorithm={algorithm} darkMode={darkMode} />
                                     </CardContent>
                                 </Card>
                                 {isComparisonMode && (
@@ -415,6 +418,7 @@ const DsaVisualization = () => {
                                                 <h3 className="font-bold text-xl text-purple-400">{secondAlgorithm.replace(/([A-Z])/g, ' $1').trim()}</h3>
                                             </div>
                                             <SortingVisualizer array={array} algorithmName={secondAlgorithm} isPlaying={isPlaying} speed={speed} className="secondary" searchTarget={searchTarget} />
+                                            <AlgorithmExplanation algorithm={secondAlgorithm} darkMode={darkMode} />
                                         </CardContent>
                                     </Card>
                                 )}
