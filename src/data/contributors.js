@@ -6,6 +6,12 @@ export const dsaContributors = [
     avatar: "https://horizons-cdn.hostinger.com/3f79be30-cacd-4816-95db-363a617962ea/wecode-founder-U3VC5.png"
   },
   {
+    name: "Nafan P E",
+    role: "Full-Stack Developer",
+    github: "https://github.com/nafanpe",
+    avatar: "https://avatars.githubusercontent.com/u/131038272?v=4"
+  },
+  {
     name: "Muhammed Rishad",
     role: "Software Developer Apprentice",
     github: "https://github.com/muhammedrishadpe",
@@ -23,10 +29,4 @@ export const dsaContributors = [
     github: "https://github.com/MrFByte",
     avatar: "https://avatars.githubusercontent.com/u/81014687?v=4"
   },
-  {
-    name: "Nafan P E",
-    role: "Full-Stack Developer",
-    github: "https://github.com/nafanpe",
-    avatar: "https://avatars.githubusercontent.com/u/131038272?v=4"
-  }
 ];
