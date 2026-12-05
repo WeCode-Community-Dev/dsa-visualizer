@@ -18,7 +18,7 @@ export const generateBubbleSortSteps = (array) => {
     swapped = false;
     for (let j = 0; j < n - i - 1; j++) {
       // Compare
-      steps.push({ type: 'compare', indices: [j, j + 1] });
+      steps.push({ type: 'compare', indices: [j, j + 1], values: [arr[j], arr[j + 1]] });
       if (arr[j] > arr[j + 1]) {
         // Swap
         steps.push({ type: 'swap', indices: [j, j + 1], values: [arr[j + 1], arr[j]] });
@@ -52,11 +52,11 @@ export const generateSelectionSortSteps = (array) => {
     steps.push({ type: 'select', indices: [i] }); // Highlight current position
 
     for (let j = i + 1; j < n; j++) {
-      steps.push({ type: 'compare', indices: [j, minIdx] });
+      steps.push({ type: 'compare', indices: [j, minIdx], values: [arr[j], arr[minIdx]], minVal: arr[minIdx] });
       if (arr[j] < arr[minIdx]) {
         steps.push({ type: 'revert', indices: [minIdx] }); // Unmark old min
         minIdx = j;
-        steps.push({ type: 'highlight-min', indices: [minIdx] }); // Mark new min
+        steps.push({ type: 'highlight-min', indices: [minIdx], val: arr[minIdx] }); // Mark new min
       } else {
         steps.push({ type: 'revert', indices: [j] });
       }
@@ -82,10 +82,10 @@ export const generateInsertionSortSteps = (array) => {
   for (let i = 1; i < n; i++) {
     let key = arr[i];
     let j = i - 1;
-    steps.push({ type: 'select', indices: [i] }); // Current element to insert
+    steps.push({ type: 'select', indices: [i], val: key }); // Current element to insert
 
     while (j >= 0 && arr[j] > key) {
-      steps.push({ type: 'compare', indices: [j, j + 1] });
+      steps.push({ type: 'compare', indices: [j, j + 1], values: [arr[j], key] });
       steps.push({ type: 'overwrite', indices: [j + 1], value: arr[j] }); // Shift
       arr[j + 1] = arr[j];
       steps.push({ type: 'revert', indices: [j, j+1] });
@@ -168,11 +168,11 @@ function quickSortHelper(arr, low, high, steps) {
 
 function partition(arr, low, high, steps) {
   let pivot = arr[high];
-  steps.push({ type: 'highlight-min', indices: [high] }); // Highlight pivot
+  steps.push({ type: 'highlight-min', indices: [high], val: pivot, message: `Pivot chosen: ${pivot}` }); // Highlight pivot
   let i = (low - 1);
 
   for (let j = low; j <= high - 1; j++) {
-    steps.push({ type: 'compare', indices: [j, high] });
+    steps.push({ type: 'compare', indices: [j, high], values: [arr[j], pivot], pivotVal: pivot });
     if (arr[j] < pivot) {
       i++;
       steps.push({ type: 'swap', indices: [i, j], values: [arr[j], arr[i]] });
@@ -199,9 +199,9 @@ export const generateShellSortSteps = (array) => {
       let temp = arr[i];
       let j = i;
 
-      steps.push({ type: 'select', indices: [i] }); 
+      steps.push({ type: 'select', indices: [i], val: temp });
       while (j >= gap) {
-        steps.push({ type: 'compare', indices: [j, j - gap] });
+        steps.push({ type: 'compare', indices: [j, j - gap], values: [arr[j], arr[j - gap]] });
         
         if (arr[j - gap] > temp) {
       
