@@ -35,6 +35,7 @@ import HeapVisualizer from '@/components/dsa/HeapVisualizer';
 import DPVisualizer from '@/components/dsa/DPVisualizer';
 import GraphVisualizer from '@/components/dsa/GraphVisualizer';
 import StackVisualizer from '@/components/dsa/StackVisualizer';
+import QueueVisualizer from '@/components/dsa/QueueVisualizer';
 import AlgorithmExplanation from '@/components/dsa/AlgorithmExplanation';
 import ContributorsSection from '@/components/dsa/ContributorsSection';
 
@@ -257,7 +258,8 @@ const DsaVisualization = () => {
         linkedlist: [],
         trees: [],
         heaps: ['Max Heap', 'Min Heap'],
-        dp: []
+        dp: [],
+        queue: []
     };
 
     const getBarColor = (isDark) => isDark ? 'rgba(148, 163, 184, 0.5)' : '#64748b';
@@ -401,7 +403,7 @@ const DsaVisualization = () => {
                             <div className="space-y-4">
                                 <h3 className="font-semibold text-sm uppercase tracking-wider text-slate-500">Category</h3>
                                 <div className="grid grid-cols-2 gap-2">
-                                    {['sorting', 'searching', 'graphs', 'linkedlist', 'trees', 'heaps', 'dp', 'stack'].map(cat => (
+                                    {['sorting', 'searching', 'graphs', 'linkedlist', 'trees', 'heaps', 'dp', 'stack', 'queue'].map(cat => (
                                         <Button
                                             key={cat}
                                             variant={activeTab === cat ? 'default' : 'outline'}
@@ -674,6 +676,15 @@ const DsaVisualization = () => {
                                             <h3 className="font-bold text-xl text-cyan-500 flex items-center gap-2"><Layers className="h-5 w-5" /> Stack Visualizer</h3>
                                         </div>
                                         <StackVisualizer darkMode={darkMode} />
+                                    </CardContent>
+                                </Card>
+                            ) : activeTab === 'queue' ? (
+                                <Card className={cn("overflow-hidden border-0 shadow-2xl", darkMode ? "bg-slate-900" : "bg-white")}>
+                                    <CardContent className="p-6">
+                                        <div className="flex justify-between items-center mb-4">
+                                            <h3 className="font-bold text-xl text-cyan-400 flex items-center gap-2"><Layers className="h-5 w-5" /> Queue Visualizer</h3>
+                                        </div>
+                                        <QueueVisualizer darkMode={darkMode} />
                                     </CardContent>
                                 </Card>
                             ) : (
