@@ -29,4 +29,10 @@ export const dsaContributors = [
     github: "https://github.com/MrFByte",
     avatar: "https://avatars.githubusercontent.com/u/81014687?v=4"
   },
+  {
+    name: "Athira V Jacob",
+    role: "Full-Stack Developer",
+    github: "https://github.com/athiravjacob",
+    avatar: "https://avatars.githubusercontent.com/u/108721020?v=4"
+  },
 ];

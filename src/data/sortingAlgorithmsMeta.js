@@ -106,6 +106,28 @@ export const sortingAlgorithmsMeta= {
       },
       space: "O(log n)",
       stable: false
+    },
+  
+    ShellSort: {
+      name: "Shell Sort",
+      description:
+        "Shell Sort is an optimized insertion sort that compares elements separated by a gap, gradually reducing the gap until it becomes 1.",
+  
+      steps: [
+        "Choose an initial gap, usually half the array size.",
+        "Compare and shift elements that are one gap apart.",
+        "Reduce the gap and repeat.",
+        "When the gap reaches 1, perform a final insertion sort pass.",
+        "The array is now sorted."
+      ],
+  
+      time: {
+        best: "O(n log n)",
+        average: "O(n log n)",
+        worst: "O(n²)"
+      },
+      space: "O(1)",
+      stable: false
     }
   };
   
