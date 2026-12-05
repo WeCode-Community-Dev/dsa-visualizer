@@ -22,5 +22,11 @@ export const dsaContributors = [
     role: "Open Source Contributor",
     github: "https://github.com/MrFByte",
     avatar: "https://avatars.githubusercontent.com/u/81014687?v=4"
+  },
+  {
+    name: "Nafan P E",
+    role: "Full-Stack Developer",
+    github: "https://github.com/nafanpe",
+    avatar: "https://avatars.githubusercontent.com/u/131038272?v=4"
   }
 ];
