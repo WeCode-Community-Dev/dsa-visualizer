@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ArrowRight, Plus, Trash2, Play, Pause, StepForward, StepBack, RotateCcw } from 'lucide-react';
+import { ArrowRight, Plus, Trash2, Play, Pause, StepForward, StepBack, RotateCcw, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { generateLinkedListSteps } from '@/lib/dsaAdvancedUtils';
 import { Card } from '@/components/ui/card';
@@ -14,11 +14,12 @@ const LinkedListVisualizer = ({ darkMode }) => {
     ]);
     const [inputValue, setInputValue] = useState('');
     const [indexValue, setIndexValue] = useState('0');
-    
+    const [activeMode, setActiveMode] = useState('insert');
+
     const [history, setHistory] = useState([]);
     const [currentStep, setCurrentStep] = useState(-1);
     const [isPlaying, setIsPlaying] = useState(false);
-    
+
     // Animation loop
     useEffect(() => {
         let interval;
@@ -36,7 +37,7 @@ const LinkedListVisualizer = ({ darkMode }) => {
         if (!inputValue) return;
         const val = parseInt(inputValue);
         const idx = parseInt(indexValue) || 0;
-        
+
         const steps = generateLinkedListSteps(list, 'insert', { value: val, index: idx });
         setHistory(steps);
         setCurrentStep(-1);
@@ -52,6 +53,16 @@ const LinkedListVisualizer = ({ darkMode }) => {
         setIsPlaying(true);
     };
 
+    const handleSearch = () => {
+        if (!inputValue) return;
+        const val = parseInt(inputValue);
+        const steps = generateLinkedListSteps(list, 'search', { value: val });
+        setHistory(steps);
+        setCurrentStep(-1);
+        setIsPlaying(true);
+        setInputValue('');
+    };
+
     // Determine current display state
     const displayList = currentStep >= 0 && history[currentStep].list ? history[currentStep].list : list;
     const activeIndex = currentStep >= 0 ? history[currentStep].highlightedIndex ?? history[currentStep].index : -1;
@@ -60,48 +71,104 @@ const LinkedListVisualizer = ({ darkMode }) => {
     // Update actual state when animation finishes
     useEffect(() => {
         if (currentStep === history.length - 1 && history.length > 0) {
-             if (history[currentStep].list) {
-                 setList(history[currentStep].list);
-             }
+            if (history[currentStep].list) {
+                setList(history[currentStep].list);
+            }
         }
     }, [currentStep, history]);
 
     return (
         <div className="space-y-6">
-             <div className={cn("p-4 rounded-lg border flex flex-wrap gap-4 items-center justify-between", darkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200")}>
-                <div className="flex gap-2 items-center">
-                    <Input 
-                        className="w-20 h-8" 
-                        placeholder="Val" 
-                        type="number"
-                        value={inputValue}
-                        onChange={(e) => setInputValue(e.target.value)}
-                    />
-                    <Input 
-                        className="w-16 h-8" 
-                        placeholder="Idx" 
-                        type="number"
-                        value={indexValue}
-                        onChange={(e) => setIndexValue(e.target.value)}
-                    />
-                    <Button size="sm" onClick={handleInsert} disabled={isPlaying}>
-                        <Plus className="w-4 h-4 mr-1" /> Insert
-                    </Button>
-                    <Button size="sm" variant="destructive" onClick={handleDelete} disabled={isPlaying}>
-                        <Trash2 className="w-4 h-4 mr-1" /> Delete
-                    </Button>
+             <div className={cn("p-4 rounded-lg border flex flex-col gap-4", darkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200")}>
+                <div className="flex justify-between items-center w-full">
+                    <div className={cn("flex gap-1 p-1 rounded-md", darkMode ? "bg-slate-800" : "bg-slate-100")}>
+                        <button 
+                            className={cn("px-3 py-1.5 text-sm font-medium rounded-sm transition-all flex items-center", activeMode === 'insert' ? (darkMode ? "bg-slate-700 text-white shadow-sm" : "bg-white text-slate-900 shadow-sm") : (darkMode ? "text-slate-400 hover:text-slate-200" : "text-slate-500 hover:text-slate-700"))}
+                            onClick={() => setActiveMode('insert')}
+                        >
+                            <Plus className="w-4 h-4 mr-1.5" /> Insert
+                        </button>
+                        <button 
+                            className={cn("px-3 py-1.5 text-sm font-medium rounded-sm transition-all flex items-center", activeMode === 'delete' ? (darkMode ? "bg-slate-700 text-white shadow-sm" : "bg-white text-slate-900 shadow-sm") : (darkMode ? "text-slate-400 hover:text-slate-200" : "text-slate-500 hover:text-slate-700"))}
+                            onClick={() => setActiveMode('delete')}
+                        >
+                            <Trash2 className="w-4 h-4 mr-1.5" /> Delete
+                        </button>
+                        <button 
+                            className={cn("px-3 py-1.5 text-sm font-medium rounded-sm transition-all flex items-center", activeMode === 'search' ? (darkMode ? "bg-slate-700 text-white shadow-sm" : "bg-white text-slate-900 shadow-sm") : (darkMode ? "text-slate-400 hover:text-slate-200" : "text-slate-500 hover:text-slate-700"))}
+                            onClick={() => setActiveMode('search')}
+                        >
+                            <Search className="w-4 h-4 mr-1.5" /> Search
+                        </button>
+                    </div>
+
+                    <div className="flex gap-2">
+                        <Button size="icon" variant="outline" className="h-9 w-9" onClick={() => setCurrentStep(p => Math.max(-1, p - 1))} disabled={currentStep <= -1}>
+                            <StepBack className="w-4 h-4" />
+                        </Button>
+                        <Button size="icon" className="h-9 w-9" onClick={() => setIsPlaying(!isPlaying)}>
+                            {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+                        </Button>
+                        <Button size="icon" variant="outline" className="h-9 w-9" onClick={() => setCurrentStep(p => Math.min(history.length - 1, p + 1))} disabled={currentStep >= history.length - 1}>
+                            <StepForward className="w-4 h-4" />
+                        </Button>
+                    </div>
                 </div>
 
-                <div className="flex gap-2">
-                     <Button size="icon" variant="outline" onClick={() => setCurrentStep(p => Math.max(-1, p - 1))} disabled={currentStep <= -1}>
-                         <StepBack className="w-4 h-4" />
-                     </Button>
-                     <Button size="icon" onClick={() => setIsPlaying(!isPlaying)}>
-                         {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-                     </Button>
-                     <Button size="icon" variant="outline" onClick={() => setCurrentStep(p => Math.min(history.length - 1, p + 1))} disabled={currentStep >= history.length - 1}>
-                         <StepForward className="w-4 h-4" />
-                     </Button>
+                <div className="flex gap-2 items-center">
+                    {activeMode === 'insert' && (
+                        <>
+                            <p className={darkMode ? "text-slate-200" : "text-slate-700"}>Val :</p>
+                            <Input
+                                className="w-20 h-9"
+                                placeholder="Val"
+                                type="number"
+                                value={inputValue}
+                                onChange={(e) => setInputValue(e.target.value)}
+                            />
+                            <p className={darkMode ? "text-slate-200" : "text-slate-700"}> Pointer :</p>
+                            <Input
+                                className="w-20 h-9"
+                                placeholder="Pointer"
+                                type="number"
+                                value={indexValue}
+                                onChange={(e) => setIndexValue(e.target.value)}
+                            />
+                            <Button size="sm" className="h-9" onClick={handleInsert} disabled={isPlaying}>
+                                Insert
+                            </Button>
+                        </>
+                    )}
+                    {activeMode === 'delete' && (
+                        <>
+                            <p className={darkMode ? "text-slate-200" : "text-slate-700"}> Pointer :</p>
+                            <Input
+                                className="w-20 h-9"
+                                placeholder="Pointer"
+                                type="number"
+                                value={indexValue}
+                                onChange={(e) => setIndexValue(e.target.value)}
+                            />
+                            <Button size="sm" variant="destructive" className="h-9" onClick={handleDelete} disabled={isPlaying}>
+                                Delete
+                            </Button>
+                        </>
+                    )}
+                    {activeMode === 'search' && (
+                        <>
+                            <p className={darkMode ? "text-slate-200" : "text-slate-700"}>Val :</p>
+                            <Input
+                                className="w-20 h-9"
+                                placeholder="Val"
+                                type="number"
+                                value={inputValue}
+                                onChange={(e) => setInputValue(e.target.value)}
+                            />
+                            <Button size="sm" className="h-9" onClick={handleSearch} disabled={isPlaying}>
+                                Search
+                            </Button>
+                        </>
+                    )}
                 </div>
             </div>
 
@@ -112,8 +179,8 @@ const LinkedListVisualizer = ({ darkMode }) => {
                     <div key={node.id} className="flex items-center animate-in fade-in zoom-in duration-300">
                         <div className={cn(
                             "w-16 h-16 rounded-lg flex items-center justify-center border-2 font-bold text-lg transition-colors duration-300",
-                            idx === activeIndex 
-                                ? "bg-cyan-500 border-cyan-400 text-white scale-110" 
+                            idx === activeIndex
+                                ? "bg-cyan-500 border-cyan-400 text-white scale-110"
                                 : (darkMode ? "bg-slate-800 border-slate-700 text-slate-200" : "bg-white border-slate-300 text-slate-700")
                         )}>
                             {node.value}
@@ -122,7 +189,7 @@ const LinkedListVisualizer = ({ darkMode }) => {
                             <ArrowRight className={cn("mx-2 w-6 h-6", darkMode ? "text-slate-600" : "text-slate-300")} />
                         )}
                         {idx === displayList.length - 1 && (
-                             <div className={cn("mx-2 text-xs font-mono", darkMode ? "text-slate-600" : "text-slate-400")}>NULL</div>
+                            <div className={cn("mx-2 text-xs font-mono", darkMode ? "text-slate-600" : "text-slate-400")}>NULL</div>
                         )}
                     </div>
                 ))}
