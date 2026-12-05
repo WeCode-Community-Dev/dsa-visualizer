@@ -19,7 +19,7 @@ export const dsaContributors = [
   },
   {
     name: "Vivek VR",
-    role: "Open Source Contributor",
+    role: "Software Developer",
     github: "https://github.com/viv756",
     avatar: "https://avatars.githubusercontent.com/u/141894502?v=4"
   },
