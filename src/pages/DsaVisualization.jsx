@@ -33,6 +33,7 @@ import HeapVisualizer from '@/components/dsa/HeapVisualizer';
 import DPVisualizer from '@/components/dsa/DPVisualizer';
 import ContributorsSection from '@/components/dsa/ContributorsSection';
 import GraphVisualizer from '../components/dsa/GraphVisualizer';
+import AlgorithmExplanation from '@/components/dsa/AlgorithmExplanation';
 
 // --- Sorting ---
 
@@ -165,6 +166,7 @@ const DsaVisualization = () => {
     const [customInput, setCustomInput] = useState('');
     const [searchTarget, setSearchTarget] = useState(42); // Default target
     const [llType, setLlType] = useState('singly');
+    const [heapType, setHeapType] = useState('Max Heap');
     
     const [array, setArray] = useState([]);
 
@@ -207,12 +209,12 @@ const DsaVisualization = () => {
     };
 
     const algoOptions = {
-        sorting: ['BubbleSort', 'SelectionSort', 'InsertionSort', 'MergeSort', 'QuickSort'],
+        sorting: ['BubbleSort', 'SelectionSort', 'InsertionSort', 'MergeSort', 'QuickSort','ShellSort'],
         searching: ['BinarySearch', 'LinearSearch'],
         graphs: ['BFS', 'DFS', 'Dijkstra', 'AStar'],
         linkedlist: [],
         trees: [],
-        heaps: [],
+        heaps: ['Max Heap', 'Min Heap'],
         dp: []
     };
 
@@ -343,6 +345,30 @@ const DsaVisualization = () => {
                                     )}
                                 </div>
                             )}
+                             {activeTab === 'heaps' && (
+                                <div className="space-y-4">
+                                    <h3 className="font-semibold text-sm uppercase tracking-wider text-slate-500">Heap Type</h3>
+                                    <Select value={heapType} onValueChange={setHeapType} disabled={isPlaying}>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Select Heap Type" />
+                                        </SelectTrigger>
+                                        <SelectContent className={cn(darkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200")}>
+                                            {algoOptions.heaps.map(type => (
+                                                <SelectItem 
+                                                    key={type} 
+                                                    value={type} 
+                                                    className={cn(
+                                                        "cursor-pointer",
+                                                        darkMode ? "text-slate-100 focus:text-white focus:bg-slate-800" : "text-slate-900 focus:text-black focus:bg-slate-100"
+                                                    )}
+                                                >
+                                                    {type}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            )}
 
                             {(activeTab === 'sorting' || activeTab === 'searching') && (
                                 <div className="space-y-6">
@@ -385,6 +411,7 @@ const DsaVisualization = () => {
                             )}
 
                             {(activeTab === 'sorting') && (
+                                
                                 <div className="space-y-2 pt-4 border-t border-slate-200 dark:border-slate-800">
                                     <label className="text-xs uppercase tracking-wider text-slate-500 font-bold">Custom Input</label>
                                     <div className="flex gap-2">
@@ -406,6 +433,7 @@ const DsaVisualization = () => {
                                             {activeTab === 'searching' && <div className="text-sm text-slate-400">Target: <span className="font-bold text-white bg-cyan-600 px-2 py-0.5 rounded">{searchTarget}</span></div>}
                                         </div>
                                         <SortingVisualizer array={array} algorithmName={algorithm} isPlaying={isPlaying} speed={speed} className="primary" searchTarget={searchTarget} />
+                                        <AlgorithmExplanation algorithm={algorithm} darkMode={darkMode} />
                                     </CardContent>
                                 </Card>
                                 {isComparisonMode && (
@@ -415,6 +443,7 @@ const DsaVisualization = () => {
                                                 <h3 className="font-bold text-xl text-purple-400">{secondAlgorithm.replace(/([A-Z])/g, ' $1').trim()}</h3>
                                             </div>
                                             <SortingVisualizer array={array} algorithmName={secondAlgorithm} isPlaying={isPlaying} speed={speed} className="secondary" searchTarget={searchTarget} />
+                                            <AlgorithmExplanation algorithm={secondAlgorithm} darkMode={darkMode} />
                                         </CardContent>
                                     </Card>
                                 )}
@@ -469,9 +498,9 @@ const DsaVisualization = () => {
                              <Card className={cn("overflow-hidden border-0 shadow-2xl", darkMode ? "bg-slate-900" : "bg-white")}>
                                 <CardContent className="p-6">
                                     <div className="flex justify-between items-center mb-4">
-                                        <h3 className="font-bold text-xl text-yellow-400 flex items-center gap-2"><Layers className="h-5 w-5" /> Heap Visualizer (Max)</h3>
+                                    <h3 className="font-bold text-xl text-yellow-400 flex items-center gap-2"><Layers className="h-5 w-5" /> Heap Visualizer ({heapType})</h3>
                                     </div>
-                                    <HeapVisualizer darkMode={darkMode} />
+                                    <HeapVisualizer darkMode={darkMode} heapType={heapType} />
                                 </CardContent>
                             </Card>
                         ) : activeTab === 'dp' ? (

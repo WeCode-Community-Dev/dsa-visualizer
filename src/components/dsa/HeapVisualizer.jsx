@@ -1,16 +1,35 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Play, Pause, Plus, ArrowDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { generateHeapSteps } from '@/lib/dsaAdvancedUtils';
+import { generateHeapSteps, heapifyArray } from '@/lib/dsaAdvancedUtils';
 
-const HeapVisualizer = ({ darkMode }) => {
+const HeapVisualizer = ({ darkMode, heapType = 'Max Heap' }) => {
     const [heap, setHeap] = useState([10, 20, 15, 30, 40]);
     const [inputValue, setInputValue] = useState('');
     const [history, setHistory] = useState([]);
     const [currentStep, setCurrentStep] = useState(-1);
     const [isPlaying, setIsPlaying] = useState(false);
+    const completionTimer = useRef(null);
+
+    // When the heap type changes, rebuild the existing values so the heap is valid.
+    useEffect(() => {
+        if (completionTimer.current) clearTimeout(completionTimer.current);
+
+        // If an insert animation is in progress, use its final state so the new value is kept.
+        const pendingResult = history.length > 0 ? history[history.length - 1].heap : null;
+
+        setIsPlaying(false);
+        setHistory([]);
+        setCurrentStep(-1);
+        setHeap(prev => heapifyArray(pendingResult ?? prev, heapType));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [heapType]);
+
+    useEffect(() => () => {
+        if (completionTimer.current) clearTimeout(completionTimer.current);
+    }, []);
 
     useEffect(() => {
         let interval;
@@ -27,7 +46,7 @@ const HeapVisualizer = ({ darkMode }) => {
     const handleInsert = () => {
         if (!inputValue) return;
         const val = parseInt(inputValue);
-        const steps = generateHeapSteps(heap, 'insert', val);
+        const steps = generateHeapSteps(heap, 'insert', val, heapType);
         setHistory(steps);
         setCurrentStep(-1);
         setIsPlaying(true);
@@ -35,14 +54,15 @@ const HeapVisualizer = ({ darkMode }) => {
         
         // Update final state
         if(steps.length > 0) {
-            setTimeout(() => setHeap(steps[steps.length-1].heap), steps.length * 800);
+            if (completionTimer.current) clearTimeout(completionTimer.current);
+            completionTimer.current = setTimeout(() => setHeap(steps[steps.length-1].heap), steps.length * 800);
         }
     };
 
     const displayHeap = (currentStep >= 0 && history[currentStep].heap) ? history[currentStep].heap : heap;
     const activeIdx = currentStep >= 0 ? history[currentStep].activeIdx : null;
     const compareIndices = currentStep >= 0 && history[currentStep].type === 'compare' ? history[currentStep].indices : [];
-    const message = currentStep >= 0 ? history[currentStep].message : "Heap Ready (Max Heap)";
+    const message = currentStep >= 0 ? history[currentStep].message : `Heap Ready (${heapType})`;
 
     // Render as tree
     const renderTree = (idx, x, y, offset) => {

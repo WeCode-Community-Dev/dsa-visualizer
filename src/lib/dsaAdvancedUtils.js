@@ -215,10 +215,41 @@ export const generateBSTSteps = (root, operation, value) => {
     return { steps, finalRoot: newRoot };
 };
 
-// Heap Logic (Max Heap)
-export const generateHeapSteps = (heap, operation, value) => {
+// Heap Logic
+// Rebuild an array into a valid heap of the requested type.
+export const heapifyArray = (heap, heapType = 'Max Heap') => {
+    const result = [...heap];
+    const isMax = heapType === 'Max Heap';
+    const shouldSwap = (child, parent) => (isMax ? child > parent : child < parent);
+
+    const siftDown = (start, size) => {
+        let root = start;
+        while (true) {
+            const left = 2 * root + 1;
+            const right = 2 * root + 2;
+            let candidate = root;
+
+            if (left < size && shouldSwap(result[left], result[candidate])) candidate = left;
+            if (right < size && shouldSwap(result[right], result[candidate])) candidate = right;
+            if (candidate === root) break;
+
+            [result[root], result[candidate]] = [result[candidate], result[root]];
+            root = candidate;
+        }
+    };
+
+    for (let i = Math.floor(result.length / 2) - 1; i >= 0; i--) {
+        siftDown(i, result.length);
+    }
+
+    return result;
+};
+
+export const generateHeapSteps = (heap, operation, value, heapType = 'Max Heap') => {
     const steps = [];
     let newHeap = [...heap];
+    const comparator = heapType === 'Max Heap' ? (a, b) => a > b : (a, b) => a < b;
+    const comparisonText = heapType === 'Max Heap' ? 'larger' : 'smaller';
 
     if (operation === 'insert') {
         newHeap.push(value);
@@ -229,10 +260,9 @@ export const generateHeapSteps = (heap, operation, value) => {
         while (idx > 0) {
             let parentIdx = Math.floor((idx - 1) / 2);
             steps.push({ type: 'compare', heap: [...newHeap], indices: [idx, parentIdx], message: `Comparing ${newHeap[idx]} with parent ${newHeap[parentIdx]}` });
-
-            if (newHeap[idx] > newHeap[parentIdx]) {
+            if (comparator(newHeap[idx], newHeap[parentIdx])) {
                 [newHeap[idx], newHeap[parentIdx]] = [newHeap[parentIdx], newHeap[idx]];
-                steps.push({ type: 'swap', heap: [...newHeap], indices: [idx, parentIdx], message: 'Child is larger, swapping' });
+                steps.push({ type: 'swap', heap: [...newHeap], indices: [idx, parentIdx], message: `Child is ${comparisonText}, swapping` });
                 idx = parentIdx;
             } else {
                 break;
